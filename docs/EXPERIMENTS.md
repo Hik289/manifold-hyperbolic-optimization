@@ -11,7 +11,7 @@ The [configuration list](../experiments/revision/manifest.json) contains the ori
 | [`requirements.txt`](../requirements.txt) | Geometry, synthetic experiments, analysis and plotting |
 | [`requirements-full.txt`](../requirements-full.txt) | The core packages plus image, graph, text and dataset support |
 | [`requirements-reproduction.txt`](../requirements-reproduction.txt) | Package versions used for the completed benchmark: Python 3.11, PyTorch 2.5.1 and CUDA 12.4 |
-| [`paper/scripts/requirements-figures.txt`](../paper/scripts/requirements-figures.txt) | Plotting packages used with Python 3.9 to create the included images |
+| [`paper/scripts/requirements-figures.txt`](../paper/scripts/requirements-figures.txt) | Plotting packages for the figures of the paper |
 
 The geometry checks and the three-update example also run on CPU. These checks confirm that the code runs correctly; they do not reproduce the full benchmark. Results can differ slightly across devices because of floating-point arithmetic.
 
@@ -122,14 +122,16 @@ These checks cover tangent-space constraints, momentum lengths after transport, 
 
 ```bash
 python scripts/paper_tables.py
+python paper/scripts/icml_figures.py
+python paper/figure_sources/method_vector/render.py
 python paper/scripts/reproduce_figures.py
 python paper/scripts/reproduce_positive_tables.py
 python scripts/summarize_results.py
 ```
 
-`paper_tables.py` prints the four main-text tables of the paper (drifting hierarchies, tree grid, branching heterogeneity and curvature step size) from the saved records.
+`paper_tables.py` prints the four main-text tables of the paper (drifting hierarchies, tree grid, branching heterogeneity and curvature step size) from the saved records. `icml_figures.py` draws Figures 2, 4 and 5 of the paper from the logged data, and `render.py` draws Figure 1; both reproduce the files in `paper/figures/` exactly. The remaining figures of the paper are drawn with pgfplots inside `paper/main.tex`.
 
-The three paper loss curves read the included CSV files and verify their hashes before plotting. Earlier plotting scripts are in [`figures/`](../figures/). Some need full training logs, which must be generated locally; the published final-result files do not contain every training step.
+`reproduce_figures.py` and `reproduce_positive_tables.py` belong to the original release: they redraw the loss curves and comparison tables of an earlier draft, read the included CSV files and verify their hashes before plotting. Earlier plotting scripts are in [`figures/`](../figures/). Some need full training logs, which must be generated locally; the published final-result files do not contain every training step.
 
 For a complete set of locally generated runs, use the collector:
 

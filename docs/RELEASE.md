@@ -18,7 +18,7 @@ These changes preserve the optimizer formulas, full training lengths, seed 42 an
 
 The README figures are taken from the paper: the method overview (Figure 1) and the result and mechanism plots. The README tables are printed from the saved records by `scripts/paper_tables.py`. Python scripts and data for the paper's loss curves are included, so those curves can be rebuilt without training.
 
-The repository contains LaTeX sources and PNG figures. It does not contain PDFs. Compile the paper or run the figure scripts to create PDFs locally; `.gitignore` keeps them out of commits.
+The repository contains the LaTeX sources of the paper in `paper/` and the figure files they include; the compiled paper PDF is not tracked. Compile the paper with `python paper/scripts/build_paper.py` or on Overleaf; `.gitignore` keeps other PDFs out of commits.
 
 ## How to read the results
 

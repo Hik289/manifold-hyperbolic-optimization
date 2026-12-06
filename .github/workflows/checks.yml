@@ -27,3 +27,4 @@ jobs:
         run: |
           python paper/scripts/reproduce_figures.py --output-dir artifacts/figures
           python paper/scripts/reproduce_positive_tables.py --output-dir artifacts/tables
+          python paper/scripts/icml_figures.py

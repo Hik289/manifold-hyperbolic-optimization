@@ -89,7 +89,7 @@ m_{t+1}=\mathrm{Proj}_{x_{t+1}}\big(a_t\,m_{t+\frac12}\big).
 
 ## 实验结果
 
-所有双曲优化器使用相同的模型、数据划分、训练预算和 FP32 Lorentz 运算，只在处理曲率与优化器状态的方式上不同。**Fixed-K** 是在 $K=1$ 下带平行移动的黎曼 heavy-ball 动量；**Learned-K** 用不带动量的黎曼 SGD 学习分组曲率；**Point-only** 是去掉动量映射的 HyperbolicMomentum。每个配置用随机种子 42 训练一次，`python scripts/paper_tables.py` 可以从已保存的记录中打印表 1–4。
+所有双曲优化器使用相同的模型、数据划分、训练预算和 FP32 Lorentz 运算，只在处理曲率与优化器状态的方式上不同。**Fixed-K** 是在 $K=1$ 下带平行移动的黎曼 heavy-ball 动量；**Learned-K** 用不带动量的黎曼 SGD 学习分组曲率；**Point-only** 是去掉动量映射的 HyperbolicMomentum。每个配置训练一次，`python scripts/paper_tables.py` 可以从已保存的记录中打印表 1–4。
 
 ### 度量漂移的层级结构
 
@@ -291,6 +291,8 @@ python scripts/paper_tables.py       # 从已保存的记录生成表 1-4
 python scripts/summarize_results.py  # 检查每个已保存运行的完成状态与配置是否一致
 ```
 
+**编译论文。** [`paper/main.tex`](paper/main.tex) 是单文件的完整论文。可以用 `python paper/scripts/build_paper.py`（需要 TeX Live 和 `latexmk`）编译，也可以把 `paper/` 文件夹上传到 Overleaf，主文件选 `main.tex`，编译器选 pdfLaTeX。`python paper/scripts/icml_figures.py` 用记录的数据重画论文的图 2、4、5，`python paper/figure_sources/method_vector/render.py` 重画图 1；两者都能完全复现仓库中的图。
+
 登记的基准还包括图、文本、图像、持续学习、推荐、分类层级、链接预测和检索任务。[实验指南](docs/EXPERIMENTS.md)说明了每个任务族的数据准备和评估规则，[结果说明](results/README.md)介绍了已保存的记录。
 
 ## 仓库结构
@@ -303,7 +305,7 @@ experiments/
 scripts/            实验启动、记录检查与论文主表
 results/            所有已完成运行的记录
 analysis/tables/    表 3 和表 4 所用早期实验的汇总
-paper/              绘图数据、证据记录、绘图脚本，以及早期草稿的 LaTeX 源码
+paper/              论文 LaTeX 源码（main.tex）、论文的图与画图代码、数据和证据记录
 figures/            早期绘图脚本
 assets/             本 README 中的图
 docs/               实验指南、发布说明和最初的研究计划

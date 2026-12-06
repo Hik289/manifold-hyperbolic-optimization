@@ -36,5 +36,5 @@ __pycache__/
 *.synctex.gz
 *.toc
 deliverables/
-# Keep the bibliography for manuscript builds.
-!paper/main.bbl
+# Keep the figure files that the manuscript includes.
+!paper/figures/*.pdf

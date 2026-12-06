@@ -89,7 +89,7 @@ The paper analyzes the iteration in canonical coordinates, where the curvature a
 
 ## Results
 
-All hyperbolic optimizers share the model, the data split, the budget, and the FP32 Lorentz operations; they differ only in how they treat curvature and optimizer state. **Fixed-K** is Riemannian heavy-ball momentum with parallel transport at $K=1$, **Learned-K** learns grouped curvatures with Riemannian SGD and no momentum, and **Point-only** is HyperbolicMomentum without the momentum map. Every configuration is trained once with seed 42, and `python scripts/paper_tables.py` prints Tables 1–4 from the saved records.
+All hyperbolic optimizers share the model, the data split, the budget, and the FP32 Lorentz operations; they differ only in how they treat curvature and optimizer state. **Fixed-K** is Riemannian heavy-ball momentum with parallel transport at $K=1$, **Learned-K** learns grouped curvatures with Riemannian SGD and no momentum, and **Point-only** is HyperbolicMomentum without the momentum map. Every configuration is trained once, and `python scripts/paper_tables.py` prints Tables 1–4 from the saved records.
 
 ### Hierarchies with drifting metrics
 
@@ -291,6 +291,8 @@ python scripts/paper_tables.py       # Tables 1-4 from the saved records
 python scripts/summarize_results.py  # completion status and configuration match of every saved run
 ```
 
+**Compile the paper.** [`paper/main.tex`](paper/main.tex) is the complete paper in one file. Compile it with `python paper/scripts/build_paper.py` (TeX Live with `latexmk`), or upload the `paper/` folder to Overleaf with `main.tex` as the main document and pdfLaTeX as the compiler. `python paper/scripts/icml_figures.py` redraws Figures 2, 4, and 5 of the paper from the logged data, and `python paper/figure_sources/method_vector/render.py` redraws Figure 1; both reproduce the included figures exactly.
+
 The registered benchmark also covers graph, text, image, continual-learning, recommendation, taxonomy, link-prediction, and retrieval tasks. The [experiment guide](docs/EXPERIMENTS.md) explains data preparation and the evaluation rules for every task family, and the [results guide](results/README.md) describes the saved records.
 
 ## Repository structure
@@ -303,7 +305,7 @@ experiments/
 scripts/            experiment launcher, record checks, and the paper's main tables
 results/            records of every completed run
 analysis/tables/    summaries of the earlier experiments behind Tables 3 and 4
-paper/              figure data, evidence records, plotting scripts, and LaTeX sources of an earlier draft
+paper/              LaTeX sources of the paper (main.tex), its figures and figure code, data, and evidence records
 figures/            earlier plotting scripts
 assets/             figures shown in this README
 docs/               experiment guide, release notes, and the original research plan
