@@ -16,7 +16,7 @@ These changes preserve the optimizer formulas, full training lengths, seed 42 an
 
 ## Figures and paper
 
-The README image illustrates the method for groups with separate Lorentz spaces. It does not show measured results. Python scripts and data for the paper's loss curves are included, so those curves can be rebuilt without training.
+The README figures are taken from the paper: the method overview (Figure 1) and the result and mechanism plots. The README tables are printed from the saved records by `scripts/paper_tables.py`. Python scripts and data for the paper's loss curves are included, so those curves can be rebuilt without training.
 
 The repository contains LaTeX sources and PNG figures. It does not contain PDFs. Compile the paper or run the figure scripts to create PDFs locally; `.gitignore` keeps them out of commits.
 

@@ -17,18 +17,18 @@ The geometry checks and the three-update example also run on CPU. These checks c
 
 ## Understand the method labels
 
-The revised benchmark uses these labels:
+The revised benchmark uses these labels; the paper refers to each method by the name in the second column.
 
-| Code | Curvature | Momentum in the tangent space | Normalized step | What is rescaled when curvature changes |
-| :--- | :--- | :---: | :---: | :--- |
-| E | Euclidean | Uses the task's Euclidean optimizer | — | — |
-| B2 | Fixed | — | — | — |
-| B3 | Fixed | ✓ | — | — |
-| B35 | Fixed | ✓ | ✓ | — |
-| B4 | Learned | — | — | Point |
-| B5 | Learned | ✓ | ✓ | Point and momentum |
-| A5 | Learned | ✓ | ✓ | Point only |
-| shared | One learned value for all groups | ✓ | ✓ | Point and momentum |
+| Code | Name in the paper | Curvature | Momentum in the tangent space | Normalized step | What is rescaled when curvature changes |
+| :--- | :--- | :--- | :---: | :---: | :--- |
+| E | Euclidean | None (Euclidean model) | Task's Euclidean optimizer | Task's Euclidean optimizer | Nothing |
+| B2 | RSGD | Fixed | ✗ | ✗ | Nothing |
+| B3 | Fixed-K | Fixed | ✓ | ✗ | Nothing |
+| B35 | Fixed-K+N | Fixed | ✓ | ✓ | Nothing |
+| B4 | Learned-K | Learned per group | ✗ | ✗ | Point |
+| B5 | HyperbolicMomentum | Learned per group | ✓ | ✓ | Point and momentum |
+| A5 | Point-only | Learned per group | ✓ | ✓ | Point only |
+| shared | Shared-K | One learned value for all groups | ✓ | ✓ | Point and momentum |
 
 The manifold methods share the numerical safeguards in [`geometry.py`](../experiments/revision/geometry.py). A5 still uses parallel transport when the point moves within a fixed-curvature space. It omits only the momentum rescaling when curvature changes.
 
@@ -121,10 +121,13 @@ These checks cover tangent-space constraints, momentum lengths after transport, 
 ## Rebuild figures and tables
 
 ```bash
+python scripts/paper_tables.py
 python paper/scripts/reproduce_figures.py
 python paper/scripts/reproduce_positive_tables.py
 python scripts/summarize_results.py
 ```
+
+`paper_tables.py` prints the four main-text tables of the paper (drifting hierarchies, tree grid, branching heterogeneity and curvature step size) from the saved records.
 
 The three paper loss curves read the included CSV files and verify their hashes before plotting. Earlier plotting scripts are in [`figures/`](../figures/). Some need full training logs, which must be generated locally; the published final-result files do not contain every training step.
 

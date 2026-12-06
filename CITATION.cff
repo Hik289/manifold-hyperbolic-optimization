@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: If you use this repository, please cite it using the metadata below.
-title: 'HyperbolicMomentum: Curvature-Adaptive Manifold Optimization'
+title: 'HyperbolicMomentum: Optimizing Hyperbolic Models with Learned Curvature'
 type: software
 authors:
 - name: HyperbolicMomentum Contributors
