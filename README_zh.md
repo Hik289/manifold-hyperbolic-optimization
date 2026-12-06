@@ -219,7 +219,6 @@ python -m pip install -r requirements.txt
 import torch
 from experiments.revision.geometry import Geometry, L
 
-torch.manual_seed(0)
 groups, n, dim = 3, 64, 4
 target = 1 + 2 * torch.rand(groups, n, n)          # 示例用的目标距离，每组一个矩阵
 i, j = torch.triu_indices(n, n, 1)                 # 所有点对
@@ -264,7 +263,7 @@ python scripts/run_experiment.py --smoke --device cpu  # 无需下载数据的�
 
 ## 复现论文
 
-每个实验都是 [`manifest.json`](experiments/revision/manifest.json) 中登记的配置，规定了训练长度、随机种子、数据划分和评估规则。`python scripts/run_experiment.py --list --family mechanism` 列出一个任务族的全部配置；结果默认保存在 `artifacts/reproduction/runs/<ID>/`，也可以用 `--work-dir` 指定位置。
+每个实验都是 [`manifest.json`](experiments/revision/manifest.json) 中登记的配置，规定了训练长度、数据划分和评估规则。`python scripts/run_experiment.py --list --family mechanism` 列出一个任务族的全部配置；结果默认保存在 `artifacts/reproduction/runs/<ID>/`，也可以用 `--work-dir` 指定位置。
 
 **度量漂移的层级结构（表 1，图 2–3）。** 共 12 次运行，数据由程序生成，无需下载：
 

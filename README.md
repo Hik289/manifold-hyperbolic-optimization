@@ -219,7 +219,6 @@ The optimizer is implemented in [`experiments/revision/geometry.py`](experiments
 import torch
 from experiments.revision.geometry import Geometry, L
 
-torch.manual_seed(0)
 groups, n, dim = 3, 64, 4
 target = 1 + 2 * torch.rand(groups, n, n)          # toy target distances, one matrix per group
 i, j = torch.triu_indices(n, n, 1)                 # all point pairs
@@ -264,7 +263,7 @@ The smoke run writes to `artifacts/reproduction/runs/fixture_mechanism_B5/` and 
 
 ## Reproducing the paper
 
-Every experiment is a registered configuration in [`manifest.json`](experiments/revision/manifest.json) that fixes its training length, seed, data split, and evaluation rule. `python scripts/run_experiment.py --list --family mechanism` lists the configurations of one family, and results go to `artifacts/reproduction/runs/<ID>/` unless `--work-dir` is given.
+Every experiment is a registered configuration in [`manifest.json`](experiments/revision/manifest.json) that fixes its training length, data split, and evaluation rule. `python scripts/run_experiment.py --list --family mechanism` lists the configurations of one family, and results go to `artifacts/reproduction/runs/<ID>/` unless `--work-dir` is given.
 
 **Drifting hierarchies (Table 1, Figures 2–3).** Twelve runs on generated trees, with no download:
 
