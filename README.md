@@ -7,6 +7,15 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-15857B?style=flat-square)](LICENSE)
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
 
+<p align="center">
+  <a href="#-overview"><b>Overview</b></a> &nbsp;·&nbsp;
+  <a href="#-method"><b>Method</b></a> &nbsp;·&nbsp;
+  <a href="#-theory-at-a-glance"><b>Theory at a glance</b></a> &nbsp;·&nbsp;
+  <a href="#-results"><b>Results</b></a> &nbsp;·&nbsp;
+  <a href="#-getting-started"><b>Getting started</b></a> &nbsp;·&nbsp;
+  <a href="#-citation"><b>Citation</b></a>
+</p>
+
 <br />
 
 <img src="assets/overview.png" alt="One HyperbolicMomentum iteration. Top: the fast path computes the Riemannian gradient, forms the momentum, takes a curvature-normalized geodesic step and transports the momentum. Bottom: the slow path updates the curvature, bounds its change, and maps the point and the momentum by the same homothety." width="100%" />
@@ -15,7 +24,7 @@
 
 </div>
 
-## Overview
+## 📖 Overview
 
 Negative curvature makes hyperbolic representations efficient on hierarchical data: the volume of a ball grows exponentially with its radius, just as the number of nodes in a tree grows with its depth. The best curvature depends on the data and is rarely known in advance, so modern hyperbolic models learn it, often one value per relation, layer, or subtree. Their optimizers, however, were designed for a fixed manifold, and learning the curvature changes the manifold between steps:
 
@@ -29,7 +38,7 @@ HyperbolicMomentum reduces the held-out distortion of fixed-curvature momentum b
 
 This repository contains the optimizer, the code and configuration of every experiment, and the saved results behind the paper's tables.
 
-## Method
+## 🧩 Method
 
 Each structural group (a relation, a subtree, or a class) holds points $x$ in the Lorentz model $\mathbb{H}^d_{-K}$ of curvature $-K$, a momentum $m$ in the tangent space at $x$, and a curvature $K=K_-+\mathrm{softplus}(c)$. In the canonical coordinates
 
@@ -73,7 +82,7 @@ Each mechanism removes one failure of fixed-manifold optimizers:
 
 Here $\delta$ is the change of $\log K$ per step and $\beta$ the momentum coefficient. At $\delta=-0.01$, point-only remapping leaves a momentum bias of 4.8% for $\beta=0.9$ and 20% for $\beta=0.98$. The implementation also caps each log-curvature step at $\pm\Delta$, keeps $K$ in $[K_-,K_+]$, bounds the canonical radius, and re-projects the momentum to remove floating-point tangency error. In knowledge-graph models whose entity embeddings are shared across relations, an entity belongs to no single manifold; for these models the learned curvatures and the normalized step are kept and the momentum map is omitted.
 
-## Theory at a glance
+## 📐 Theory at a glance
 
 The paper analyzes the iteration in canonical coordinates, where the curvature acts as a block-scalar preconditioner on a fixed manifold. Section 4 states the results; Appendix B proves them and opens with a notation table and a proof roadmap.
 
@@ -87,7 +96,7 @@ The paper analyzes the iteration in canonical coordinates, where the curvature a
 | **Gain of grouping** | The excess loss of the best shared curvature lies between $\tfrac12V_\mu$ and $\tfrac12V_L$, two Hessian-weighted spreads of the preferred log-curvatures, and both bounds are attained. |
 | **Stability and generalization** | The full optimizer state (point, curvature, and momentum) is uniformly stable, with an explicit $3\times3$ comparison system; this bounds the generalization gap in expectation and with high probability. |
 
-## Results
+## 📊 Results
 
 All hyperbolic optimizers share the model, the data split, the budget, and the FP32 Lorentz operations; they differ only in how they treat curvature and optimizer state. **Fixed-K** is Riemannian heavy-ball momentum with parallel transport at $K=1$, **Learned-K** learns grouped curvatures with Riemannian SGD and no momentum, and **Point-only** is HyperbolicMomentum without the momentum map. Every configuration is trained once, and `python scripts/paper_tables.py` prints Tables 1–4 from the saved records.
 
@@ -197,7 +206,7 @@ Learned curvature also improves link prediction. With the same Adam optimizer an
 
 Across curvatures from 0.01 to 100, the measured transverse gain of one step lies on the theoretical curve to within $5.1\times10^{-8}$. The plain exponential step amplifies a transverse perturbation like $\sinh\lambda/\lambda$, more than a thousandfold at $\sqrt{K}\lVert m\rVert=10$, whereas the normalized step contracts it. Under a prescribed curvature drift, point-only remapping settles exactly on the predicted bias $\varepsilon_\infty$, whereas the joint map keeps the canonical momentum at round-off level in both FP32 and FP64, at the cost of one scalar multiplication per group.
 
-## Getting started
+## 🚀 Getting started
 
 ### Installation
 
@@ -261,7 +270,7 @@ python scripts/run_experiment.py --smoke --device cpu  # small synthetic run wit
 
 The smoke run writes to `artifacts/reproduction/runs/fixture_mechanism_B5/` and is marked `fixture_only`: it checks that the code runs and is not a benchmark result.
 
-## Reproducing the paper
+## 🧪 Reproducing the paper
 
 Every experiment is a registered configuration in [`manifest.json`](experiments/revision/manifest.json) that fixes its training length, data split, and evaluation rule. `python scripts/run_experiment.py --list --family mechanism` lists the configurations of one family, and results go to `artifacts/reproduction/runs/<ID>/` unless `--work-dir` is given.
 
@@ -292,7 +301,7 @@ python scripts/summarize_results.py  # completion status and configuration match
 
 The registered benchmark also covers graph, text, image, continual-learning, recommendation, taxonomy, link-prediction, and retrieval tasks. The [experiment guide](docs/EXPERIMENTS.md) explains data preparation and the evaluation rules for every task family, and the [results guide](results/README.md) describes the saved records.
 
-## Repository structure
+## 📁 Repository structure
 
 ```text
 experiments/
@@ -308,7 +317,7 @@ docs/               experiment guide, release notes, and the original research p
 tests/              geometry invariants, protocol checks, and the CPU entry point
 ```
 
-## Citation
+## 📝 Citation
 
 If you use HyperbolicMomentum in your research, please cite:
 
@@ -322,6 +331,6 @@ If you use HyperbolicMomentum in your research, please cite:
 }
 ```
 
-## License
+## 📜 License
 
 The code is released under the [MIT License](LICENSE). Third-party files keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
