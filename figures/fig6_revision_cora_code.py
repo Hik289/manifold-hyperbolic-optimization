@@ -13,4 +13,4 @@ for method,style in [('E','-'),('B3','-'),('B4','--'),('B5','-'),('A5',':')]:
 axs[0].set_yscale('log');axs[0].set_ylabel('Training loss');axs[1].set_ylabel('Validation accuracy (%)')
 for ax in axs:ax.set_xlabel('Epoch');ax.grid(alpha=.18);ax.spines[['top','right']].set_visible(False)
 axs[1].set_ylim(65,83);axs[0].legend(frameon=False,ncol=2,fontsize=8)
-fig.savefig(root/'paper/figures/fig6_revision_cora.pdf');fig.savefig(root/'paper/figures/fig6_revision_cora.png',dpi=160)
+fig.savefig(root/'figures/fig6_revision_cora.pdf');fig.savefig(root/'figures/fig6_revision_cora.png',dpi=160)

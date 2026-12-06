@@ -36,5 +36,3 @@ __pycache__/
 *.synctex.gz
 *.toc
 deliverables/
-# Keep the figure files that the manuscript includes.
-!paper/figures/*.pdf

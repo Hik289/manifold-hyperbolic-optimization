@@ -23,8 +23,3 @@ jobs:
           python -m unittest discover -s tests -v
           python scripts/summarize_results.py
           python scripts/paper_tables.py
-      - name: Check paper figure and table reproduction
-        run: |
-          python paper/scripts/reproduce_figures.py --output-dir artifacts/figures
-          python paper/scripts/reproduce_positive_tables.py --output-dir artifacts/tables
-          python paper/scripts/icml_figures.py

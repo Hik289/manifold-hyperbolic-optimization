@@ -27,7 +27,7 @@
 
 与固定曲率的动量方法相比，HyperbolicMomentum 在度量随训练漂移的层级数据上把留出点对的失真最多降低 **35%**，并在树重建网格的 **全部 48 个** 配置上取得更低的失真。理论分析证明了状态映射是精确的、归一化步长在任意曲率下都稳定，以及耦合动力学的收敛性与泛化性。
 
-本仓库包含优化器、每个实验的代码与配置、已保存的结果，以及论文图表背后的数据。
+本仓库包含优化器、每个实验的代码与配置，以及论文表格所依据的已保存结果。
 
 ## 方法
 
@@ -290,8 +290,6 @@ python scripts/paper_tables.py       # 从已保存的记录生成表 1-4
 python scripts/summarize_results.py  # 检查每个已保存运行的完成状态与配置是否一致
 ```
 
-**编译论文。** [`paper/main.tex`](paper/main.tex) 是单文件的完整论文。可以用 `python paper/scripts/build_paper.py`（需要 TeX Live 和 `latexmk`）编译，也可以把 `paper/` 文件夹上传到 Overleaf，主文件选 `main.tex`，编译器选 pdfLaTeX。`python paper/scripts/icml_figures.py` 用记录的数据重画论文的图 2、4、5，`python paper/figure_sources/method_vector/render.py` 重画图 1；两者都能完全复现仓库中的图。
-
 登记的基准还包括图、文本、图像、持续学习、推荐、分类层级、链接预测和检索任务。[实验指南](docs/EXPERIMENTS.md)说明了每个任务族的数据准备和评估规则，[结果说明](results/README.md)介绍了已保存的记录。
 
 ## 仓库结构
@@ -304,7 +302,6 @@ experiments/
 scripts/            实验启动、记录检查与论文主表
 results/            所有已完成运行的记录
 analysis/tables/    表 3 和表 4 所用早期实验的汇总
-paper/              论文 LaTeX 源码（main.tex）、论文的图与画图代码、数据和证据记录
 figures/            早期绘图脚本
 assets/             本 README 中的图
 docs/               实验指南、发布说明和最初的研究计划

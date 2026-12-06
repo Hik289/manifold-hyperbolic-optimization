@@ -1,6 +1,6 @@
 # Release notes
 
-This release includes all original experiment and plotting source files. The [source inventory](source_inventory.json) lists their paths and SHA-256 hashes, which can be used to check file contents. The repository also provides commands to run experiments, check saved results, rebuild figures and compile the paper.
+This release includes the original experiment and plotting source files; the paper manuscript and the scripts that built or packaged it are not part of the repository. The [source inventory](source_inventory.json) lists the included files with their SHA-256 hashes, which can be used to check file contents. The repository also provides commands to run experiments and check saved results.
 
 ## Changes for local use
 
@@ -16,9 +16,7 @@ These changes preserve the optimizer formulas, full training lengths, seed 42 an
 
 ## Figures and paper
 
-The README figures are taken from the paper: the method overview (Figure 1) and the result and mechanism plots. The README tables are printed from the saved records by `scripts/paper_tables.py`. Python scripts and data for the paper's loss curves are included, so those curves can be rebuilt without training.
-
-The repository contains the LaTeX sources of the paper in `paper/` and the figure files they include; the compiled paper PDF is not tracked. Compile the paper with `python paper/scripts/build_paper.py` or on Overleaf; `.gitignore` keeps other PDFs out of commits.
+The README figures are taken from the paper: the method overview (Figure 1) and the result and mechanism plots. The README tables are printed from the saved records by `scripts/paper_tables.py`. The paper itself is not part of the repository, and `.gitignore` keeps PDFs out of commits.
 
 ## How to read the results
 
