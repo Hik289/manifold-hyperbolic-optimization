@@ -17,15 +17,15 @@
 
 ## Overview
 
-Hyperbolic representations owe their efficiency on hierarchical data to negative curvature: the volume of a ball grows exponentially with its radius, as the number of nodes in a tree grows with its depth. The best curvature is a property of the data and is rarely known in advance, so modern hyperbolic models learn it, often one value per relation, layer, or subtree. Their optimizers, however, were designed for a fixed manifold, and learning the curvature moves the manifold under them:
+Negative curvature makes hyperbolic representations efficient on hierarchical data: the volume of a ball grows exponentially with its radius, just as the number of nodes in a tree grows with its depth. The best curvature depends on the data and is rarely known in advance, so modern hyperbolic models learn it, often one value per relation, layer, or subtree. Their optimizers, however, were designed for a fixed manifold, and learning the curvature changes the manifold between steps:
 
 - **Points leave the manifold.** A point of the manifold of curvature $-K$ does not lie on the manifold of curvature $-K'$.
-- **Momentum goes stale.** Momentum is a tangent vector at the old point of the old manifold. Remapping only the point leaves it at the wrong scale, and the momentum memory accumulates the error.
-- **Steps become unstable.** The exponential map stretches transverse perturbations by $\sinh(\sqrt{K}r)/(\sqrt{K}r)$, so a step that is harmless at small curvature becomes unstable, and numerically fragile, at large curvature.
+- **Momentum becomes outdated.** Momentum is a tangent vector at the old point of the old manifold. Remapping only the point leaves it at the wrong scale, and the momentum memory accumulates the error.
+- **Steps become unstable.** The exponential map stretches transverse perturbations by $\sinh(\sqrt{K}r)/(\sqrt{K}r)$, so a step that is harmless at small curvature becomes unstable and numerically fragile at large curvature.
 
-The three effects share one source: lengths enter the geometry only through their product with $\sqrt{K}$. **HyperbolicMomentum** builds on this fact and treats curvature as part of the optimizer state. It learns one curvature per structural group on a slower timescale than the parameters, normalizes every geodesic step by the curvature–momentum scale $\sqrt{K}\lVert\widetilde m\rVert$, and carries each point and its momentum to the new curvature with a single homothety.
+All three effects arise because lengths enter the geometry only through their product with $\sqrt{K}$. **HyperbolicMomentum** builds on this fact and treats curvature as part of the optimizer state. It learns one curvature per structural group on a slower timescale than the parameters, normalizes every geodesic step by the curvature–momentum scale $\sqrt{K}\lVert\widetilde m\rVert$, and carries each point and its momentum to the new curvature with a single homothety.
 
-Against fixed-curvature momentum, HyperbolicMomentum reduces held-out distortion by up to **35%** on hierarchies whose metric drifts during training, and it attains a lower distortion in **all 48** configurations of a tree-reconstruction grid. The analysis proves that the state map is exact, that the normalized step is stable at every curvature, and that the coupled dynamics converge and generalize.
+HyperbolicMomentum reduces the held-out distortion of fixed-curvature momentum by up to **35%** on hierarchies whose metric drifts during training, and it attains a lower distortion in **all 48** configurations of a tree-reconstruction grid. The analysis proves that the state map is exact, that the normalized step is stable at every curvature, and that the coupled dynamics converge and generalize.
 
 This repository contains the optimizer, the code and configuration of every experiment, and the saved results behind the paper's tables.
 
@@ -68,10 +68,10 @@ Each mechanism removes one failure of fixed-manifold optimizers:
 | When the curvature is learned | HyperbolicMomentum | Guarantee |
 | :--- | :--- | :--- |
 | Points leave the manifold | maps every point by the homothety $x\mapsto ax$ | the canonical state $(q,p)$ is preserved exactly |
-| Momentum is stranded at the wrong scale | maps the momentum by the same factor $a$ | no bias, whereas point-only remapping settles at the relative error $\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})$ |
+| Momentum is left at the wrong scale | maps the momentum by the same factor $a$ | no bias, whereas point-only remapping settles at the relative error $\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})$ |
 | Step sensitivity grows with $\sqrt{K}$ | divides the step by $1+\gamma\sqrt{K}\lVert\widetilde m\rVert$ | the step is $\eta$-Lipschitz at every curvature once $\eta/\gamma\le\sqrt{6}$ |
 
-Here $\delta$ is the change of $\log K$ per step and $\beta$ the momentum coefficient: at $\delta=-0.01$, point-only remapping leaves a momentum bias of 4.8% for $\beta=0.9$ and 20% for $\beta=0.98$. The implementation also caps each log-curvature step at $\pm\Delta$, keeps $K$ in $[K_-,K_+]$, bounds the canonical radius, and re-projects the momentum to remove floating-point tangency error. In knowledge-graph models whose entity embeddings are shared across relations, an entity has no single home manifold; there the learned curvatures and the normalized step are kept and the momentum map is omitted.
+Here $\delta$ is the change of $\log K$ per step and $\beta$ the momentum coefficient. At $\delta=-0.01$, point-only remapping leaves a momentum bias of 4.8% for $\beta=0.9$ and 20% for $\beta=0.98$. The implementation also caps each log-curvature step at $\pm\Delta$, keeps $K$ in $[K_-,K_+]$, bounds the canonical radius, and re-projects the momentum to remove floating-point tangency error. In knowledge-graph models whose entity embeddings are shared across relations, an entity belongs to no single manifold; for these models the learned curvatures and the normalized step are kept and the momentum map is omitted.
 
 ## Theory at a glance
 
@@ -83,7 +83,7 @@ The paper analyzes the iteration in canonical coordinates, where the curvature a
 | **Point-only bias** | Remapping only the point drives the momentum to the relative error $\varepsilon_\infty(\delta)=\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})\approx\lvert\delta\rvert/(2(1-\beta))$, so the momentum memory amplifies the per-step error. |
 | **Curvature-uniform sensitivity** | The singular values of the normalized step depend on the curvature and the momentum only through $\sqrt{K}\lVert m\rVert$, and its optimal Lipschitz constant does not depend on $K$. Once $\eta/\gamma\le\sqrt{6}$, the step is $\eta$-Lipschitz at every curvature. |
 | **Two-timescale stationarity** | With $\eta\asymp T^{-1/2}$, $\rho\asymp T^{-3/4}$ and growing batches, the average squared gradient norm decays as $O(T^{-1/2})$ for the points and as $O(T^{-1/4})$ for the curvature. With constant batches, $\eta,\rho\asymp T^{-3/5}$ and $1-\beta\asymp T^{-2/5}$, both decay as $O(T^{-2/5})$. |
-| **Volume-growth matching** | A $b$-ary tree with level spacing $\Delta r$ matches the sphere growth of $\mathbb{H}^d_{-K}$ exactly when $K=\big(\log b/((d-1)\Delta r)\big)^2$, so more branching calls for more curvature. |
+| **Volume-growth matching** | A $b$-ary tree with level spacing $\Delta r$ matches the sphere growth of $\mathbb{H}^d_{-K}$ exactly when $K=\big(\log b/((d-1)\Delta r)\big)^2$, so more branching requires more curvature. |
 | **Gain of grouping** | The excess loss of the best shared curvature lies between $\tfrac12V_\mu$ and $\tfrac12V_L$, two Hessian-weighted spreads of the preferred log-curvatures, and both bounds are attained. |
 | **Stability and generalization** | The full optimizer state (point, curvature, and momentum) is uniformly stable, with an explicit $3\times3$ comparison system; this bounds the generalization gap in expectation and with high probability. |
 
@@ -110,7 +110,7 @@ Four trees of 250 nodes with branching factors 2, 4, 8, and 16 are embedded in o
 
 </div>
 
-HyperbolicMomentum attains the lower distortion in every condition, and its margin grows with the drift: under 5× and 8× smooth drift it removes about a third of the distortion, and after the abrupt jump it keeps a clear lead. Figure 2 shows why. Once the targets outgrow what $K=1$ can represent, the training loss of Fixed-K turns upward and keeps rising, whereas HyperbolicMomentum lowers the curvature of each drifting group, and its loss levels off and then decreases.
+HyperbolicMomentum attains the lower distortion in every condition, and its margin grows with the drift. Under 5× and 8× smooth drift it removes about a third of the distortion, and after the abrupt jump it keeps a clear lead. Figure 2 explains this. Once the targets outgrow what $K=1$ can represent, the training loss of Fixed-K turns upward and keeps rising, whereas HyperbolicMomentum lowers the curvature of each drifting group, and its loss levels off and then decreases.
 
 <div align="center">
 <img src="assets/drift_loss.png" alt="Training loss over 2000 updates under 2x, 5x and 8x smooth drift for Fixed-K momentum, HyperbolicMomentum and the point-only map." width="100%" />
@@ -133,7 +133,7 @@ Binary, 4-ary, 8-ary, and variable-branching trees with 10³, 5·10³, and 10⁴
 
 <div align="center">
 
-<sub><b>Table 2.</b> Configurations in which HyperbolicMomentum beats Fixed-K, and the relative reduction (%) in final distortion.</sub>
+<sub><b>Table 2.</b> Configurations in which HyperbolicMomentum outperforms Fixed-K, and the relative reduction (%) in final distortion.</sub>
 
 | Tree family | Wins | Mean reduction | Max reduction |
 | :--- | :---: | :---: | :---: |
@@ -145,7 +145,7 @@ Binary, 4-ary, 8-ary, and variable-branching trees with 10³, 5·10³, and 10⁴
 
 </div>
 
-HyperbolicMomentum reaches a lower final distortion than Fixed-K in all 48 configurations, for every tree family, size, and dimension. On these stationary trees the margins are small and largest on the smallest trees; because the grid uses one fixed setting, the consistent wins reflect the optimizer rather than a search.
+HyperbolicMomentum reaches a lower final distortion than Fixed-K in all 48 configurations, for every tree family, size, and dimension. On these stationary trees the margins are small and largest on the smallest trees. Because the grid uses one fixed setting, the consistent wins are not the result of tuning.
 
 ### Learned curvature follows structure
 
@@ -156,7 +156,7 @@ HyperbolicMomentum reaches a lower final distortion than Fixed-K in all 48 confi
 </div>
 <br />
 
-On WN18RR, the hierarchical relations *member meronym*, *hypernym*, *has part*, and *instance hypernym* learn large curvatures, and *derivationally related form* reaches the upper bound, whereas the symmetric relations *similar to*, *verb group*, and *also see* stay close to $K=1$. FB15k-237, whose relations are less tree-like, learns a much narrower spread. On synthetic trees, the learned curvature of a group increases with its branching factor, as volume-growth matching predicts. Table 3 confirms this on a stress test with branching factors from 2 to 128, where HyperbolicMomentum also attains the lowest distortion.
+On WN18RR, the hierarchical relations *member meronym*, *hypernym*, *has part*, and *instance hypernym* learn large curvatures, and *derivationally related form* reaches the upper bound, whereas the symmetric relations *similar to*, *verb group*, and *also see* stay close to $K=1$. On FB15k-237, whose relations are less tree-like, the learned curvatures spread much less. On synthetic trees, the learned curvature of a group increases with its branching factor, as volume-growth matching predicts. Table 3 confirms this on a stress test with branching factors from 2 to 128, where HyperbolicMomentum also attains the lowest distortion.
 
 <div align="center">
 
@@ -170,7 +170,7 @@ On WN18RR, the hierarchical relations *member meronym*, *hypernym*, *has part*, 
 
 </div>
 
-How far the curvatures move is set by the curvature step size $\rho$. A larger step lets the group curvatures spread further and lowers the distortion, and HyperbolicMomentum attains the lowest distortion at every step size (Table 4). At $\rho=10^{-1}$ the training loss starts to rise, so $\rho=10^{-2}$ is the default.
+The curvature step size $\rho$ sets how far the curvatures move. A larger step lets the group curvatures spread further and lowers the distortion, and HyperbolicMomentum attains the lowest distortion at every step size (Table 4). At $\rho=10^{-1}$ the training loss starts to rise, so $\rho=10^{-2}$ is the default.
 
 <div align="center">
 
@@ -324,4 +324,4 @@ If you use HyperbolicMomentum in your research, please cite:
 
 ## License
 
-The code is released under the [MIT License](LICENSE). Third-party files, including the LaTeX style files, keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code is released under the [MIT License](LICENSE). Third-party files keep their own licenses; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
