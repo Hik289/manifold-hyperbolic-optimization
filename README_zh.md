@@ -82,7 +82,7 @@ m_{t+1}=\mathrm{Proj}_{x_{t+1}}\big(a_t\,m_{t+\frac12}\big).
 | 动量停留在错误尺度 | 用同一个系数 $a$ 映射动量 | 没有偏差；只映射点时，相对误差收敛到 $\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})$ |
 | 步长敏感度随 $\sqrt{K}$ 增长 | 步长除以 $1+\gamma\sqrt{K}\lVert\widetilde m\rVert$ | 只要 $\eta/\gamma\le\sqrt{6}$，任意曲率下每一步都是 $\eta$-Lipschitz 的 |
 
-其中 $\delta$ 是每步 $\log K$ 的变化量，$\beta$ 是动量系数：当 $\delta=-0.01$ 时，只映射点会让动量偏差在 $\beta=0.9$ 时达到 4.8%，在 $\beta=0.98$ 时达到 20%。实现中还把每步对数曲率的变化限制在 $\pm\Delta$ 以内，让 $K$ 保持在 $[K_-,K_+]$ 中，限制规范半径，并把动量重新投影到切空间以消除浮点误差。知识图谱模型的实体嵌入由多个关系共享，一个实体没有唯一所属的流形；这种情况下保留学习的曲率和归一化步长，省略动量的跨曲率映射。
+其中 $\delta$ 是每步 $\log K$ 的变化量，$`\beta`$ 是动量系数：当 $\delta=-0.01$ 时，只映射点会让动量偏差在 $\beta=0.9$ 时达到 4.8%，在 $\beta=0.98$ 时达到 20%。实现中还把每步对数曲率的变化限制在 $\pm\Delta$ 以内，让 $K$ 保持在 $[K_-,K_+]$ 中，限制规范半径，并把动量重新投影到切空间以消除浮点误差。知识图谱模型的实体嵌入由多个关系共享，一个实体没有唯一所属的流形；这种情况下保留学习的曲率和归一化步长，省略动量的跨曲率映射。
 
 [`experiments/revision/geometry.py`](experiments/revision/geometry.py) 中的 `Geometry.step()` 实现了这一迭代，用法见[快速上手](#-快速上手)。
 
@@ -97,17 +97,17 @@ q_{t+1}&=\mathrm{Exp}^{1}_{q_t}\big[-\eta\,N_\gamma(p_t)\big],\qquad u_{t+1}=u_t
 \end{aligned}
 ```
 
-其中 $u=\log K$，$`A(u)=\mathrm{diag}(K_g I)_g`$ 是分块标量预条件子，$N_\gamma(v)=v/(1+\gamma\lVert v\rVert)$，$P_{t-1}$ 是平行移动，$\widehat g_t,\widehat b_t$ 分别是关于 $q$ 和 $u$ 的随机梯度。下表汇总了主要结果（对应论文表 1）。第 4 节给出这些结果，附录 B 给出全部证明，并在开头附有符号表和证明路线图。
+其中 $u=\log K$，$`A(u)=\mathrm{diag}(K_g I)_g`$ 是分块标量预条件子，$`N_\gamma(v)=v/(1+\gamma\lVert v\rVert)`$，$`P_{t-1}`$ 是平行移动，$`\widehat g_t,\widehat b_t`$ 分别是关于 $q$ 和 $u$ 的随机梯度。下表汇总了主要结果（对应论文表 1）。第 4 节给出这些结果，附录 B 给出全部证明，并在开头附有符号表和证明路线图。
 
 | 结果 | 内容 | 论文位置 |
 | :--- | :--- | :--- |
-| **精确的状态映射** | 联合位似变换保持 $(q,p)$ 不变，精确的曲率梯度在偏导数之外多出一个位似项：$\partial_{u_g}F=\partial_{u_g}\mathcal{J}-\tfrac12\nabla_{x_g}\mathcal{J}^{\top}x_g$。只映射点则会使动量的相对误差收敛到 $\varepsilon_\infty=\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})\approx\lvert\delta\rvert/(2(1-\beta))$。 | 命题 4.2、推论 4.3 |
+| **精确的状态映射** | 联合位似变换保持 $(q,p)$ 不变，精确的曲率梯度在偏导数之外多出一个位似项：$`\partial_{u_g}F=\partial_{u_g}\mathcal{J}-\tfrac12\nabla_{x_g}\mathcal{J}^{\top}x_g`$。只映射点则会使动量的相对误差收敛到 $\varepsilon_\infty=\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})\approx\lvert\delta\rvert/(2(1-\beta))$。 | 命题 4.2、推论 4.3 |
 | **与曲率无关的敏感度** | 归一化步长的最优 Lipschitz 常数在任意曲率下都等于 $\eta\Lambda(\eta/\gamma)$；只要 $\eta/\gamma\le\sqrt{6}$，每一步都是 $\eta$-Lipschitz 的。不做归一化时，该常数随 $\sqrt{K}$ 指数增长。 | 定理 4.5、推论 4.6 |
 | **动量跟踪** | 动量跟踪其不断移动的目标 $A(u_t)g_t$，即经当前曲率预条件的规范梯度，并有显式的有限时间误差界。 | 定理 B.112 |
-| **双时间尺度收敛** | 取 $\eta\asymp T^{-1/2}$、$\rho\asymp T^{-3/4}$ 并逐步增大批量时，梯度范数平方的平均值对点以 $O(T^{-1/2})$、对曲率以 $O(T^{-1/4})$ 衰减。批量固定时，取 $\eta,\rho\asymp T^{-3/5}$ 和 $1-\beta\asymp T^{-2/5}$，两者都以 $O(T^{-2/5})$ 衰减。 | 定理 4.8、4.9 |
+| **双时间尺度收敛** | 取 $\eta\asymp T^{-1/2}$、$`\rho\asymp T^{-3/4}`$ 并逐步增大批量时，梯度范数平方的平均值对点以 $O(T^{-1/2})$、对曲率以 $O(T^{-1/4})$ 衰减。批量固定时，取 $\eta,\rho\asymp T^{-3/5}$ 和 $1-\beta\asymp T^{-2/5}$，两者都以 $O(T^{-2/5})$ 衰减。 | 定理 4.8、4.9 |
 | **分组的收益** | 最优共享曲率的额外损失介于 $\tfrac12V_\mu$ 与 $\tfrac12V_L$ 之间，二者是各组偏好对数曲率的 Hessian 加权离散度，且两个界都可以取到。层间距为 $\Delta r$ 的 $b$ 叉树恰好在 $K=\big(\log b/((d-1)\Delta r)\big)^2$ 时与 $\mathbb{H}^d_{-K}$ 的体积增长一致。 | 命题 4.10、定理 4.12 |
-| **局部动力学** | 在临界点附近，慢变的曲率相当于在轮廓损失上做梯度下降：$\zeta_k(\rho)=1-\rho\mu_k(S_\ast)+O(\rho^2)$，其中 $S_\ast$ 是 Hessian 的 Schur 补；论文还给出了显式的吸引域。 | 定理 4.13、B.257 |
-| **稳定性与泛化** | 优化器的完整状态（点、曲率和动量）是一致稳定的，$\epsilon_T=O\big(n^{-1}\sum_{k\lt T}r_\ast^k\big)$，其中 $r_\ast$ 是一个 $3\times3$ 比较矩阵的 Perron 根；由此得到期望意义下和高概率意义下的泛化误差界。 | 引理 4.14、定理 4.15、4.16 |
+| **局部动力学** | 在临界点附近，慢变的曲率相当于在轮廓损失上做梯度下降：$`\zeta_k(\rho)=1-\rho\mu_k(S_\ast)+O(\rho^2)`$，其中 $S_\ast$ 是 Hessian 的 Schur 补；论文还给出了显式的吸引域。 | 定理 4.13、B.257 |
+| **稳定性与泛化** | 优化器的完整状态（点、曲率和动量）是一致稳定的，$`\epsilon_T=O\big(n^{-1}\sum_{k\lt T}r_\ast^k\big)`$，其中 $r_\ast$ 是一个 $3\times3$ 比较矩阵的 Perron 根；由此得到期望意义下和高概率意义下的泛化误差界。 | 引理 4.14、定理 4.15、4.16 |
 | **分组的风险** | 只要 $\tfrac12V_\mu$ 大于优化误差与两倍一致偏差之和，分组曲率的总体风险就低于共享曲率。 | 定理 B.274、推论 B.277 |
 
 ## 📊 实验结果
