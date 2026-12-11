@@ -97,7 +97,7 @@ q_{t+1}&=\mathrm{Exp}^{1}_{q_t}\big[-\eta\,N_\gamma(p_t)\big],\qquad u_{t+1}=u_t
 \end{aligned}
 ```
 
-其中 $u=\log K$，$A(u)=\mathrm{diag}(K_g I)_g$ 是分块标量预条件子，$N_\gamma(v)=v/(1+\gamma\lVert v\rVert)$，$P_{t-1}$ 是平行移动，$\widehat g_t,\widehat b_t$ 分别是关于 $q$ 和 $u$ 的随机梯度。下表汇总了主要结果（对应论文表 1）。第 4 节给出这些结果，附录 B 给出全部证明，并在开头附有符号表和证明路线图。
+其中 $u=\log K$，$`A(u)=\mathrm{diag}(K_g I)_g`$ 是分块标量预条件子，$N_\gamma(v)=v/(1+\gamma\lVert v\rVert)$，$P_{t-1}$ 是平行移动，$\widehat g_t,\widehat b_t$ 分别是关于 $q$ 和 $u$ 的随机梯度。下表汇总了主要结果（对应论文表 1）。第 4 节给出这些结果，附录 B 给出全部证明，并在开头附有符号表和证明路线图。
 
 | 结果 | 内容 | 论文位置 |
 | :--- | :--- | :--- |

@@ -97,7 +97,7 @@ q_{t+1}&=\mathrm{Exp}^{1}_{q_t}\big[-\eta\,N_\gamma(p_t)\big],\qquad u_{t+1}=u_t
 \end{aligned}
 ```
 
-where $u=\log K$, $A(u)=\mathrm{diag}(K_g I)_g$ is a block-scalar preconditioner, $N_\gamma(v)=v/(1+\gamma\lVert v\rVert)$, $P_{t-1}$ is parallel transport, and $\widehat g_t,\widehat b_t$ are the stochastic gradients in $q$ and $u$. The table summarizes the main results (Table 1 of the paper). Section 4 states them, and Appendix B proves them; it opens with a notation table and a proof roadmap.
+where $u=\log K$, $`A(u)=\mathrm{diag}(K_g I)_g`$ is a block-scalar preconditioner, $N_\gamma(v)=v/(1+\gamma\lVert v\rVert)$, $P_{t-1}$ is parallel transport, and $\widehat g_t,\widehat b_t$ are the stochastic gradients in $q$ and $u$. The table summarizes the main results (Table 1 of the paper). Section 4 states them, and Appendix B proves them; it opens with a notation table and a proof roadmap.
 
 | Result | Statement | Paper |
 | :--- | :--- | :--- |
