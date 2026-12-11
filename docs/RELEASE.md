@@ -16,7 +16,7 @@ These changes preserve the optimizer formulas, full training lengths, seed 42 an
 
 ## Figures and paper
 
-The README figures are taken from the paper: the method overview (Figure 1) and the result and mechanism plots. The README tables are printed from the saved records by `scripts/paper_tables.py`. The paper itself is not part of the repository, and `.gitignore` keeps PDFs out of commits.
+The README figures are taken from the paper: the method overview (Figure 1) and the result and mechanism plots. Table and figure numbers in the README follow the paper, and the README tables are printed from the saved records by `scripts/paper_tables.py`. The paper itself is not part of the repository, and `.gitignore` keeps PDFs out of commits.
 
 ## How to read the results
 

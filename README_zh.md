@@ -1,35 +1,46 @@
+<p align="right"><a href="README.md">English</a> &nbsp;|&nbsp; <b>简体中文</b></p>
+
 <div align="center">
 
 <h1>HyperbolicMomentum</h1>
 
 <h3>在学习曲率的同时优化双曲模型</h3>
 
+[![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![PyTorch 2.5](https://img.shields.io/badge/PyTorch-2.5-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-15857B?style=flat-square)](LICENSE)
-![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python&logoColor=white)
 
-<br />
+<p>
+  <a href="#-概述"><b>概述</b></a> &nbsp;·&nbsp;
+  <a href="#-方法"><b>方法</b></a> &nbsp;·&nbsp;
+  <a href="#-理论"><b>理论</b></a> &nbsp;·&nbsp;
+  <a href="#-实验结果"><b>实验结果</b></a> &nbsp;·&nbsp;
+  <a href="#-快速上手"><b>快速上手</b></a> &nbsp;·&nbsp;
+  <a href="#-复现论文"><b>复现论文</b></a> &nbsp;·&nbsp;
+  <a href="#-引用"><b>引用</b></a>
+</p>
 
 <img src="assets/overview.png" alt="HyperbolicMomentum 的一次迭代。上：快路径计算黎曼梯度、形成动量、沿测地线走一步按曲率归一化的步长，并平行移动动量。下：慢路径更新曲率、限制曲率的变化幅度，并用同一个位似变换映射点与动量。" width="100%" />
 
-<sub><b>图 1.</b> HyperbolicMomentum 对一个结构组的一次迭代：快路径在当前流形上移动（上），慢路径更新曲率，并把点与动量一起映射到新流形（下）。</sub>
+<sub><b>图 1.</b> HyperbolicMomentum 对一个结构组的一次迭代。<i>上：</i>快路径把黎曼梯度与已存的动量加权平均，沿测地线走一步按曲率归一化的步长，并平行移动动量。<i>下：</i>慢路径以更慢的时间尺度更新曲率，并用同一个位似变换映射点与动量，使二者的规范状态 (q, p) 保持不变。</sub>
 
 </div>
 
-## 概述
+## 📖 概述
 
 双曲表示之所以擅长层级数据，靠的是负曲率：球的体积随半径指数增长，正如树的节点数随深度指数增长。最合适的曲率取决于数据，事先很难知道，因此现代双曲模型直接学习曲率，常常每个关系、每层或每棵子树各学一个。然而，它们使用的优化器都是为固定流形设计的；一旦学习曲率，流形就会在相邻两步之间改变：
 
-- **点离开流形。** 曲率为 $-K$ 的流形上的点并不在曲率为 $-K'$ 的流形上。
+- **点离开流形。** 曲率为 $-K$ 的流形上的点并不在曲率为 $-K'$ 的流形上，因此每次更新曲率都必须同时移动参数。
 - **动量失效。** 动量是旧流形上旧点处的切向量。只重映射点会让动量停留在错误的尺度上，而动量的记忆会不断累积这个误差。
 - **步长失稳。** 指数映射把横向扰动放大 $\sinh(\sqrt{K}r)/(\sqrt{K}r)$ 倍，因此在小曲率下无害的一步，到大曲率下会变得不稳定，数值上也很脆弱。
 
 这三个问题同出一源：长度只以与 $\sqrt{K}$ 的乘积进入几何。**HyperbolicMomentum** 正是基于这一点，把曲率当作优化器状态的一部分：它为每个结构组学习一个曲率，更新速度慢于参数；用曲率–动量尺度 $\sqrt{K}\lVert\widetilde m\rVert$ 归一化每一步测地线更新；并用同一个位似变换把每个点和它的动量一起带到新的曲率。
 
-与固定曲率的动量方法相比，HyperbolicMomentum 在度量随训练漂移的层级数据上把留出点对的失真最多降低 **35%**，并在树重建网格的 **全部 48 个** 配置上取得更低的失真。理论分析证明了状态映射是精确的、归一化步长在任意曲率下都稳定，以及耦合动力学的收敛性与泛化性。
+我们证明了：这一状态映射是精确的，而只映射点会累积偏差；归一化步长的 Lipschitz 常数与曲率无关；双时间尺度动力学以显式速率达到平稳点；分组带来的收益由各组偏好曲率的 Hessian 加权离散度决定；优化器的完整状态具有算法稳定性。实验中，在度量随训练漂移的层级数据上，HyperbolicMomentum 把固定曲率动量方法的留出点对失真最多降低 **35%**，并在树重建网格的 **全部 48 个** 配置上取得更低的失真。学到的曲率反映分支因子和关系类型，并能改进链接预测；算子级的实测结果也与理论一致。
 
-本仓库包含优化器、每个实验的代码与配置，以及论文表格所依据的已保存结果。
+本仓库是论文的官方 PyTorch 实现，包含优化器、每个实验的代码与配置，以及论文表格所依据的已保存结果。
 
-## 方法
+## 🧩 方法
 
 每个结构组（一个关系、一棵子树或一个类别）在曲率为 $-K$ 的 Lorentz 模型 $\mathbb{H}^d_{-K}$ 中保存点 $x$、位于 $x$ 处切空间中的动量 $m$，以及曲率 $K=K_-+\mathrm{softplus}(c)$。在规范坐标
 
@@ -37,7 +48,7 @@
 q=\sqrt{K}\,x\in\mathbb{H}^d_{-1},\qquad p=\sqrt{K}\,m\in T_q\mathbb{H}^d_{-1}
 ```
 
-下，改变曲率只是在同一个固定流形上改变尺度，曲率的作用相当于预条件子。每次迭代分为快、慢两条路径（图 1）。
+下，改变曲率只是在同一个固定流形上改变尺度，曲率的作用相当于预条件子。每次迭代（论文中的算法 1）分为快、慢两条路径（图 1）。
 
 **快路径：在当前流形上移动。** 将黎曼梯度 $\widehat g_t$ 与已存的动量加权平均，用曲率–动量尺度归一化步长，再让点和动量一起移动：
 
@@ -73,31 +84,43 @@ m_{t+1}=\mathrm{Proj}_{x_{t+1}}\big(a_t\,m_{t+\frac12}\big).
 
 其中 $\delta$ 是每步 $\log K$ 的变化量，$\beta$ 是动量系数：当 $\delta=-0.01$ 时，只映射点会让动量偏差在 $\beta=0.9$ 时达到 4.8%，在 $\beta=0.98$ 时达到 20%。实现中还把每步对数曲率的变化限制在 $\pm\Delta$ 以内，让 $K$ 保持在 $[K_-,K_+]$ 中，限制规范半径，并把动量重新投影到切空间以消除浮点误差。知识图谱模型的实体嵌入由多个关系共享，一个实体没有唯一所属的流形；这种情况下保留学习的曲率和归一化步长，省略动量的跨曲率映射。
 
-## 理论概览
+[`experiments/revision/geometry.py`](experiments/revision/geometry.py) 中的 `Geometry.step()` 实现了这一迭代，用法见[快速上手](#-快速上手)。
 
-论文在规范坐标下分析这一迭代：曲率在固定流形上表现为分块标量预条件子。第 4 节给出结果，附录 B 给出全部证明，并在开头附有符号表和证明路线图。
+## 📐 理论
 
-| 结果 | 内容 |
-| :--- | :--- |
-| **精确的状态映射** | 联合位似变换保持 $(q,p)$ 不变。精确的曲率梯度在偏导数之外多出一个位似项：$\partial_{u_g}F=\partial_{u_g}\mathcal{J}-\tfrac12\nabla_{x_g}\mathcal{J}^{\top}x_g$，其中 $u_g=\log K_g$。 |
-| **只映射点的偏差** | 只映射点会使动量的相对误差收敛到 $\varepsilon_\infty(\delta)=\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})\approx\lvert\delta\rvert/(2(1-\beta))$，即动量记忆把每步的误差放大。 |
-| **对曲率一致的敏感度** | 归一化步长的奇异值只通过 $\sqrt{K}\lVert m\rVert$ 依赖曲率和动量，其最优 Lipschitz 常数与 $K$ 无关。只要 $\eta/\gamma\le\sqrt{6}$，任意曲率下每一步都是 $\eta$-Lipschitz 的。 |
-| **双时间尺度的平稳性** | 取 $\eta\asymp T^{-1/2}$、$\rho\asymp T^{-3/4}$ 并逐步增大批量时，梯度范数平方的平均值对点以 $O(T^{-1/2})$、对曲率以 $O(T^{-1/4})$ 衰减。批量固定时，取 $\eta,\rho\asymp T^{-3/5}$ 和 $1-\beta\asymp T^{-2/5}$，两者都以 $O(T^{-2/5})$ 衰减。 |
-| **体积增长匹配** | 层间距为 $\Delta r$ 的 $b$ 叉树，恰好在 $K=\big(\log b/((d-1)\Delta r)\big)^2$ 时与 $\mathbb{H}^d_{-K}$ 中球面的增长速度一致：分支越多，所需曲率越大。 |
-| **分组的收益** | 最优共享曲率的额外损失介于 $\tfrac12V_\mu$ 与 $\tfrac12V_L$ 之间，二者是各组偏好对数曲率的 Hessian 加权离散度，且两个界都可以取到。 |
-| **稳定性与泛化** | 优化器的完整状态（点、曲率和动量）是一致稳定的，并由一个显式的 $3\times3$ 比较系统刻画；由此得到期望意义下和高概率意义下的泛化误差界。 |
+在规范坐标下，每个组都位于曲率为 $-1$ 的固定双曲面上，HyperbolicMomentum 的一次迭代可写为
 
-## 实验结果
+```math
+\begin{aligned}
+p_t&=\beta P_{t-1}p_{t-1}+(1-\beta)\,A(u_t)\,\widehat g_t,\\
+q_{t+1}&=\mathrm{Exp}^{1}_{q_t}\big[-\eta\,N_\gamma(p_t)\big],\qquad u_{t+1}=u_t-\rho\,\widehat b_t,
+\end{aligned}
+```
 
-所有双曲优化器使用相同的模型、数据划分、训练预算和 FP32 Lorentz 运算，只在处理曲率与优化器状态的方式上不同。**Fixed-K** 是在 $K=1$ 下带平行移动的黎曼 heavy-ball 动量；**Learned-K** 用不带动量的黎曼 SGD 学习分组曲率；**Point-only** 是去掉动量映射的 HyperbolicMomentum。每个配置训练一次，`python scripts/paper_tables.py` 可以从已保存的记录中打印表 1–4。
+其中 $u=\log K$，$A(u)=\mathrm{diag}(K_g I)_g$ 是分块标量预条件子，$N_\gamma(v)=v/(1+\gamma\lVert v\rVert)$，$P_{t-1}$ 是平行移动，$\widehat g_t,\widehat b_t$ 分别是关于 $q$ 和 $u$ 的随机梯度。下表汇总了主要结果（对应论文表 1）。第 4 节给出这些结果，附录 B 给出全部证明，并在开头附有符号表和证明路线图。
+
+| 结果 | 内容 | 论文位置 |
+| :--- | :--- | :--- |
+| **精确的状态映射** | 联合位似变换保持 $(q,p)$ 不变，精确的曲率梯度在偏导数之外多出一个位似项：$\partial_{u_g}F=\partial_{u_g}\mathcal{J}-\tfrac12\nabla_{x_g}\mathcal{J}^{\top}x_g$。只映射点则会使动量的相对误差收敛到 $\varepsilon_\infty=\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})\approx\lvert\delta\rvert/(2(1-\beta))$。 | 命题 4.2、推论 4.3 |
+| **与曲率无关的敏感度** | 归一化步长的最优 Lipschitz 常数在任意曲率下都等于 $\eta\Lambda(\eta/\gamma)$；只要 $\eta/\gamma\le\sqrt{6}$，每一步都是 $\eta$-Lipschitz 的。不做归一化时，该常数随 $\sqrt{K}$ 指数增长。 | 定理 4.5、推论 4.6 |
+| **动量跟踪** | 动量跟踪其不断移动的目标 $A(u_t)g_t$，即经当前曲率预条件的规范梯度，并有显式的有限时间误差界。 | 定理 B.112 |
+| **双时间尺度收敛** | 取 $\eta\asymp T^{-1/2}$、$\rho\asymp T^{-3/4}$ 并逐步增大批量时，梯度范数平方的平均值对点以 $O(T^{-1/2})$、对曲率以 $O(T^{-1/4})$ 衰减。批量固定时，取 $\eta,\rho\asymp T^{-3/5}$ 和 $1-\beta\asymp T^{-2/5}$，两者都以 $O(T^{-2/5})$ 衰减。 | 定理 4.8、4.9 |
+| **分组的收益** | 最优共享曲率的额外损失介于 $\tfrac12V_\mu$ 与 $\tfrac12V_L$ 之间，二者是各组偏好对数曲率的 Hessian 加权离散度，且两个界都可以取到。层间距为 $\Delta r$ 的 $b$ 叉树恰好在 $K=\big(\log b/((d-1)\Delta r)\big)^2$ 时与 $\mathbb{H}^d_{-K}$ 的体积增长一致。 | 命题 4.10、定理 4.12 |
+| **局部动力学** | 在临界点附近，慢变的曲率相当于在轮廓损失上做梯度下降：$\zeta_k(\rho)=1-\rho\mu_k(S_\ast)+O(\rho^2)$，其中 $S_\ast$ 是 Hessian 的 Schur 补；论文还给出了显式的吸引域。 | 定理 4.13、B.257 |
+| **稳定性与泛化** | 优化器的完整状态（点、曲率和动量）是一致稳定的，$\epsilon_T=O\big(n^{-1}\sum_{k\lt T}r_\ast^k\big)$，其中 $r_\ast$ 是一个 $3\times3$ 比较矩阵的 Perron 根；由此得到期望意义下和高概率意义下的泛化误差界。 | 引理 4.14、定理 4.15、4.16 |
+| **分组的风险** | 只要 $\tfrac12V_\mu$ 大于优化误差与两倍一致偏差之和，分组曲率的总体风险就低于共享曲率。 | 定理 B.274、推论 B.277 |
+
+## 📊 实验结果
+
+所有双曲优化器使用相同的模型、数据划分、训练预算和 FP32 Lorentz 运算，只在处理曲率与优化器状态的方式上不同。**Fixed-K** 是在 $K=1$ 下带平行移动的黎曼 heavy-ball 动量；**Learned-K** 用不带动量的黎曼 SGD 学习分组曲率；**Point-only** 是去掉动量映射的 HyperbolicMomentum。每个配置训练一次。下文的表号和图号与论文一致，`python scripts/paper_tables.py` 可以从已保存的记录中打印表 2、3、11 和 12。
 
 ### 度量漂移的层级结构
 
-把四棵 250 个节点的树（分支因子分别为 2、4、8、16）各自嵌入一个三维 Lorentz 因子，用 80% 的节点对拟合树上距离。在平滑 $s\times$ 漂移下，第 $g$ 组的目标距离在训练中线性增长到初始值的 $1+(s-1)g/4$ 倍，因此各组需要不同且不断变化的曲率。突变条件在训练中点一次性施加 $8\times$ 漂移的最终缩放；异质条件使用分支因子 2、8、32、128，没有漂移。
+把四棵 250 个节点的树（分支因子分别为 2、4、8、16）各自嵌入一个三维 Lorentz 因子，用 80% 的节点对拟合树上距离，另各留 10% 用于验证和测试。在平滑 $s\times$ 漂移下，第 $g$ 组的目标距离在训练中线性增长到初始值的 $1+(s-1)g/4$ 倍，因此各组需要不同且不断变化的曲率。突变条件在训练中点直接跳到 $8\times$ 漂移的终点；异质条件使用分支因子 2、8、32、128，没有漂移。
 
 <div align="center">
 
-<sub><b>表 1.</b> 从 K₀ = 1 出发训练 2000 步后，漂移层级结构上留出点对的失真（%，越低越好）。</sub>
+<sub><b>表 2.</b> 从 K₀ = 1 出发训练 2000 步后，漂移层级结构上留出点对的失真（%，越低越好）；降低幅度相对于 Fixed-K。</sub>
 
 | 条件 | Fixed-K | HyperbolicMomentum | 降低 |
 | :--- | :---: | :---: | :---: |
@@ -110,7 +133,7 @@ m_{t+1}=\mathrm{Proj}_{x_{t+1}}\big(a_t\,m_{t+\frac12}\big).
 
 </div>
 
-HyperbolicMomentum 在每个条件下的失真都更低，而且漂移越强优势越大：在 5× 和 8× 平滑漂移下，它消除了约三分之一的失真；突变之后也保持明显领先。图 2 说明了原因：一旦目标距离超出 $K=1$ 的表示能力，Fixed-K 的训练损失就转而上升并持续增大，而 HyperbolicMomentum 降低了每个漂移组的曲率，损失先趋于平稳，随后下降。
+HyperbolicMomentum 在每个条件下的失真都更低，而且漂移越强优势越大：在 5× 和 8× 平滑漂移下，它消除了约三分之一的失真；突变之后也保持 17% 的领先。图 2 说明了原因：固定的曲率意味着固定的几何长度尺度，一旦目标距离超出 $K=1$ 的表示能力，Fixed-K 的训练损失就转而上升并持续增大；HyperbolicMomentum 则降低每个漂移组的曲率，让几何随数据一起伸展，损失先趋于平稳，随后下降。由于曲率变化缓慢，Point-only 的训练损失与 HyperbolicMomentum 几乎重合；它在动量中残留的偏差由[机制验证](#机制验证)测量。
 
 <div align="center">
 <img src="assets/drift_loss.png" alt="在 2×、5×、8× 平滑漂移下，Fixed-K 动量、HyperbolicMomentum 和只映射点的方法在 2000 步内的训练损失。" width="100%" />
@@ -119,21 +142,20 @@ HyperbolicMomentum 在每个条件下的失真都更低，而且漂移越强优�
 </div>
 <br />
 
-学到的曲率符合体积增长规律（图 3）：漂移较弱时，曲率随分支因子增大；漂移较强时，距离增长最快的组，曲率下降也最快。
+学到的曲率符合体积增长匹配（图 3）：漂移较弱时，曲率随分支因子增大；漂移较强时，距离增长最快的组，曲率下降也最快。按组拆分（附录 D.1 图 5）可见，优势随该组的漂移速度增大：在 8× 漂移下，HyperbolicMomentum 把漂移最快的组的失真从 75.3% 降到 38.9%，几乎减半。
 
 <div align="center">
 <img src="assets/curvature_trajectories.png" alt="在 2×、5×、8× 平滑漂移下，四个组学到的曲率在 2000 步内的变化。" width="62%" />
 
 <sub><b>图 3.</b> 在 (a) 2×、(b) 5×、(c) 8× 平滑漂移下 HyperbolicMomentum 学到的各组曲率。第 g 组的分支因子为 2<sup>g</sup>；虚线：K₀ = 1。</sub>
 </div>
+<br />
 
-### 树重建网格
-
-在总维数为 2、5、10、20 的 Lorentz 因子乘积空间中，重建节点数为 10³、5·10³、10⁴ 的二叉树、4 叉树、8 叉树和变分支树。全部 48 个配置都训练 2000 步，使用同一组固定设置，不做调参。
+**没有漂移时，优势小而稳定。** 在总维数为 2、5、10、20 的 Lorentz 因子乘积空间中，重建节点数为 10³、5·10³、10⁴ 的二叉树、4 叉树、8 叉树和变分支树。在这 48 个配置上曲率无需跟踪任何变化，所有方法都训练 2000 步，使用同一组固定设置，不做调参。HyperbolicMomentum 仍在每个配置上都低于 Fixed-K（附录 D.2）。优势幅度较小，在最小的树上最大。在静态的树上，优势主要体现在速度上：在变分支树上，从第 400 步起，HyperbolicMomentum 在每个检查点的失真都最低（表 15）。
 
 <div align="center">
 
-<sub><b>表 2.</b> HyperbolicMomentum 优于 Fixed-K 的配置数，以及最终失真的相对降低（%）。</sub>
+<sub><b>表 11.</b> HyperbolicMomentum 最终失真低于 Fixed-K 的配置数，以及最终失真的相对降低（%）。</sub>
 
 | 树的类型 | 胜出 | 平均降低 | 最大降低 |
 | :--- | :---: | :---: | :---: |
@@ -145,38 +167,21 @@ HyperbolicMomentum 在每个条件下的失真都更低，而且漂移越强优�
 
 </div>
 
-HyperbolicMomentum 在全部 48 个配置中的最终失真都低于 Fixed-K，覆盖每一种树、每一种规模和每一个维数。在这些静态的树上，优势幅度较小，在最小的树上最大；由于整个网格只用一组固定设置，稳定的胜出反映的是优化器本身，而不是调参。
-
 ### 学到的曲率反映结构
 
-<div align="center">
-<img src="assets/learned_curvatures.png" alt="WN18RR 各关系、FB15k-237 中曲率最大的 15 个关系，以及不同分支因子的合成树组学到的曲率。" width="100%" />
-
-<sub><b>图 4.</b> 学到的曲率：(a) WN18RR 的 11 个关系，(b) FB15k-237 中曲率最大的 15 个关系，(c) 不同分支因子的合成树组。虚线：固定 K = 1。</sub>
-</div>
-<br />
-
-在 WN18RR 上，层级关系 *member meronym*、*hypernym*、*has part* 和 *instance hypernym* 学到较大的曲率，*derivationally related form* 达到上界；而对称关系 *similar to*、*verb group* 和 *also see* 的曲率接近 $K=1$。FB15k-237 的关系不那么像树，学到的曲率分布也窄得多。在合成树上，一组的曲率随分支因子增大，与体积增长匹配的预测一致。表 3 在分支因子从 2 到 128 的压力测试中验证了这一点，HyperbolicMomentum 在其中的失真也最低。
+在合成树上，一组的曲率随分支因子增大，与体积增长匹配的预测一致。表 3 在分支因子从 2 到 128 的压力测试中验证了这一点，HyperbolicMomentum 在其中的失真也最低。曲率步长 $\rho$ 越大，各组曲率分得越开，失真也越低；在每个步长下，HyperbolicMomentum 的失真都最低。超过默认值 $\rho=10^{-2}$ 后，训练损失开始上升。
 
 <div align="center">
 
-<sub><b>表 3.</b> 分支因子为 2、8、32、128 的四个组的最终失真（%）与学到的曲率。</sub>
+<sub><b>表 3.</b> <i>上：</i>分支因子为 2、8、32、128 时的失真（%）与学到的曲率。<i>下：</i>变分支树上训练 1000 步后，三种曲率步长下的失真（%）（Fixed-K 为 24.44），以及 HyperbolicMomentum 学到的曲率的离散度。</sub>
 
-| 方法 | 失真 ↓ | 学到的曲率 |
+| 分支异质性 | 失真 ↓ | 学到的曲率 |
 | :--- | :---: | :---: |
 | Fixed-K | 22.87 | 1, 1, 1, 1 |
 | Learned-K | 22.39 | 0.77, 0.94, 1.01, 1.03 |
 | **HyperbolicMomentum** | **22.36** | 0.77, 0.95, 1.02, 1.03 |
 
-</div>
-
-曲率能移动多远由曲率步长 $\rho$ 决定。步长越大，各组曲率分得越开，失真也越低；在每个步长下，HyperbolicMomentum 的失真都最低（表 4）。当 $\rho=10^{-1}$ 时训练损失开始上升，因此默认取 $\rho=10^{-2}$。
-
-<div align="center">
-
-<sub><b>表 4.</b> 变分支树上训练 1000 步后的最终失真（%），以及 HyperbolicMomentum 学到的曲率的离散度。Fixed-K 为 24.44。</sub>
-
-| 曲率步长 | 10⁻³ | 10⁻² | 10⁻¹ |
+| 曲率步长 ρ | 10⁻³ | 10⁻² | 10⁻¹ |
 | :--- | :---: | :---: | :---: |
 | Learned-K | 24.43 | 23.98 | 23.57 |
 | **HyperbolicMomentum** | **24.39** | **23.95** | **23.51** |
@@ -184,20 +189,42 @@ HyperbolicMomentum 在全部 48 个配置中的最终失真都低于 Fixed-K，�
 
 </div>
 
-学习曲率也能改进链接预测。在相同的 Adam 优化器和打分函数下，按关系学习的曲率使 WN18RR 的 Hits@10 提高 4.1%、训练损失降低 2.8%，使 FB15k-237 的 MRR 提高 2.2%（均为相对变化）。这些实验使用采样的、未过滤的尾实体排序，用来单独衡量按关系学习曲率的作用，不能与过滤设置下的基准数字直接比较。
+<div align="center">
+<img src="assets/learned_curvatures.png" alt="WN18RR 各关系、FB15k-237 中曲率最大的 15 个关系，以及不同分支因子的合成树组学到的曲率。" width="100%" />
+
+<sub><b>图 7.</b> 学到的曲率：(a) WN18RR 的 11 个关系，(b) FB15k-237 中曲率最大的 15 个关系，(c) 不同分支因子的合成树组。虚线：固定 K = 1。</sub>
+</div>
+<br />
+
+关系的曲率反映了层级结构。在 WN18RR 上，层级关系 *member meronym*、*hypernym*、*has part* 和 *instance hypernym* 学到较大的曲率，*derivationally related form* 达到上界；而对称关系 *similar to*、*verb group* 和 *also see* 的曲率接近 $K=1$。FB15k-237 的关系不那么像树，曲率的离散度约为 WN18RR 的四分之一（0.07 对 0.29）。
+
+**链接预测更好。** 在相同的 Adam 优化器和打分函数下，按关系学习的曲率使 WN18RR 的 Hits@10 提高 4.1%、训练损失降低 2.8%（表 12），使 FB15k-237 的 MRR 提高 2.2%（均为相对变化）。这些实验使用采样的、未过滤的尾实体排序，用来单独衡量按关系学习曲率的作用，不能与过滤设置下的基准数字直接比较。
+
+<div align="center">
+
+<sub><b>表 12.</b> WN18RR 上固定与学习关系曲率的链接预测结果，取最后 5 次或 10 次评估的平均。MRR 与 Hits@k 以 % 计（越高越好）；训练损失越低越好。</sub>
+
+| 评估 | 曲率 | MRR | Hits@1 | Hits@10 | 训练损失 |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| 最后 5 次 | 固定 K = 1 | 13.32 | **2.82** | 35.10 | 2.13 |
+| 最后 5 次 | 学习 | **13.45** | 2.70 | **36.52** | **2.07** |
+| 最后 10 次 | 固定 K = 1 | 13.26 | **2.80** | 34.91 | 2.13 |
+| 最后 10 次 | 学习 | **13.57** | 2.68 | **36.85** | **2.07** |
+
+</div>
 
 ### 机制验证
 
 <div align="center">
 <img src="assets/mechanism_checks.png" alt="左：普通指数映射步和归一化步的单步横向增益随 sqrt(K) 乘以动量范数的变化。右：曲率漂移下，只映射点与联合映射（FP32 和 FP64）的最大动量误差。" width="62%" />
 
-<sub><b>图 5.</b> 理论的算子级验证（曲线：理论；标记：实测）。(a) 原点处单步的横向增益，η = γ = 1。(b) 曲率按 K<sub>t</sub> = s<sup>−2t/2000</sup> 漂移时 2000 步内的最大动量误差，β = 0.98。</sub>
+<sub><b>图 4.</b> 理论的算子级验证（曲线：理论；标记：实测）。(a) 原点处单步的横向增益，η = γ = 1。(b) 曲率按 K<sub>t</sub> = s<sup>−2t/2000</sup> 漂移时 2000 步内的最大动量误差，β = 0.98。</sub>
 </div>
 <br />
 
-在 0.01 到 100 的曲率范围内，实测的单步横向增益与理论曲线的差距不超过 $5.1\times10^{-8}$。普通指数映射步按 $\sinh\lambda/\lambda$ 放大横向扰动，在 $\sqrt{K}\lVert m\rVert=10$ 时放大一千倍以上，而归一化步会把它压缩。在给定的曲率漂移下，只映射点的误差恰好收敛到理论预测的偏差 $\varepsilon_\infty$；联合映射则在 FP32 和 FP64 下都把规范动量的误差保持在舍入误差量级，代价只是每组一次标量乘法。
+在 0.01 到 100 的曲率范围内，实测的单步横向增益与理论曲线的差距不超过 $5.1\times10^{-8}$。普通指数映射步按 $\sinh\lambda/\lambda$ 放大横向扰动，在 $\sqrt{K}\lVert m\rVert=10$ 时放大一千倍以上，而归一化步在任意曲率下都会把它压缩，因此同一个步长适用于任意曲率。在给定的曲率漂移下，只映射点的误差恰好收敛到理论预测的偏差 $\varepsilon_\infty$；联合映射则在 FP32 和 FP64 下都把规范动量的误差保持在舍入误差量级，代价只是每组一次标量乘法。
 
-## 快速上手
+## 🚀 快速上手
 
 ### 安装
 
@@ -259,56 +286,70 @@ python -m unittest discover -s tests -v                # 不变量检查和三�
 python scripts/run_experiment.py --smoke --device cpu  # 无需下载数据的小型合成运行
 ```
 
-小型运行的输出位于 `artifacts/reproduction/runs/fixture_mechanism_B5/`，带有 `fixture_only` 标记：它只检查代码能否运行，不是基准结果。
+三项检查都能在 CPU 上几秒内完成。小型运行的输出位于 `artifacts/reproduction/runs/fixture_mechanism_B5/`，带有 `fixture_only` 标记：它只检查代码能否运行，不是基准结果。
 
-## 复现论文
+## 🧪 复现论文
 
 每个实验都是 [`manifest.json`](experiments/revision/manifest.json) 中登记的配置，规定了训练长度、数据划分和评估规则。`python scripts/run_experiment.py --list --family mechanism` 列出一个任务族的全部配置；结果默认保存在 `artifacts/reproduction/runs/<ID>/`，也可以用 `--work-dir` 指定位置。
 
-**度量漂移的层级结构（表 1，图 2–3）。** 共 12 次运行，数据由程序生成，无需下载：
+| 论文 | 实验 | 代码 | 已保存的记录 |
+| :--- | :--- | :--- | :--- |
+| 表 2，图 2、3、5 | 度量漂移的层级结构 | `scripts/run_experiment.py`，任务族 `mechanism` | [`results/revision/`](results/revision/) |
+| 表 11，图 6 | 树重建网格 | `scripts/run_experiment.py`，任务族 `synthetic` | [`results/revision/`](results/revision/) |
+| 表 3、15、16，图 7c、8b | 分组树：分支、曲率步长、收敛 | [`experiments/train_multigroup.py`](experiments/train_multigroup.py) | [`results/historical/`](results/historical/)、[`analysis/tables/`](analysis/tables/) |
+| 表 12–14，图 7a–b、8a | WN18RR 与 FB15k-237 上的链接预测 | [`experiments/train_kg.py`](experiments/train_kg.py) | [`results/historical/`](results/historical/)、[`analysis/tables/`](analysis/tables/) |
+| 图 4 | 算子级验证 | [`experiments/revision/theory_diagnostics.py`](experiments/revision/theory_diagnostics.py) | 写入 `--out` 指定的目录 |
+
+**度量漂移的层级结构。** 共 18 次运行，数据由程序生成，无需下载；表 2 使用 `B3` 和 `B5`，图 2 另加 `A5`。每次已保存的运行耗时两到三分钟。
 
 ```bash
 for condition in static heterogeneous smooth2 smooth5 smooth8 abrupt8; do
-  for method in B3 B5; do  # Fixed-K 与 HyperbolicMomentum
+  for method in B3 B5 A5; do  # Fixed-K、HyperbolicMomentum、Point-only
     python scripts/run_experiment.py --id mechanism_${condition}_independent_lorentz_3_${method} --device cuda
   done
 done
 ```
 
-**树重建网格（表 2）。** 网格中六种优化器各自的全部 48 个配置：
+**树重建网格。** 网格中六种优化器各自的全部 48 个配置：
 
 ```bash
 python scripts/run_experiment.py --all-retained --family synthetic --device cuda
 ```
 
-**学到的曲率（表 3–4，图 4）。** 这些结果来自早期的分组树与链接预测脚本 [`experiments/train_multigroup.py`](experiments/train_multigroup.py) 和 [`experiments/train_kg.py`](experiments/train_kg.py)，汇总记录保存在 [`results/historical/`](results/historical/) 和 [`analysis/tables/`](analysis/tables/) 中。
+**算子级验证。** 测量图 4 中的横向增益与动量误差，输出 `sensitivity.csv`、`transport.csv` 和 `summary.json`；需要 CUDA 设备：
+
+```bash
+python experiments/revision/theory_diagnostics.py --out artifacts/theory_diagnostics
+```
+
+**分组树与链接预测。** 这些结果来自早期脚本 [`experiments/train_multigroup.py`](experiments/train_multigroup.py) 和 [`experiments/train_kg.py`](experiments/train_kg.py)，`--help` 会列出它们的选项；汇总记录保存在 [`results/historical/`](results/historical/) 和 [`analysis/tables/`](analysis/tables/) 中。
 
 **无需训练即可核对数字。**
 
 ```bash
-python scripts/paper_tables.py       # 从已保存的记录生成表 1-4
+python scripts/paper_tables.py       # 从已保存的记录打印表 2、3、11 和 12
 python scripts/summarize_results.py  # 检查每个已保存运行的完成状态与配置是否一致
 ```
 
 登记的基准还包括图、文本、图像、持续学习、推荐、分类层级、链接预测和检索任务。[实验指南](docs/EXPERIMENTS.md)说明了每个任务族的数据准备和评估规则，[结果说明](results/README.md)介绍了已保存的记录。
 
-## 仓库结构
+## 📁 仓库结构
 
 ```text
 experiments/
   revision/         优化器（geometry.py）、实验运行器、配置和数据准备
   lorentz.py        Lorentz 模型运算：距离、Exp、Log、平行移动和投影
   train_*.py        早期实验脚本（分组树、链接预测、图像）
-scripts/            实验启动、记录检查与论文主表
+scripts/            实验启动、记录检查与论文结果表
 results/            所有已完成运行的记录
-analysis/tables/    表 3 和表 4 所用早期实验的汇总
+analysis/tables/    早期实验（分组树、链接预测）的汇总
 figures/            早期绘图脚本
 assets/             本 README 中的图
 docs/               实验指南、发布说明和最初的研究计划
 tests/              几何不变量、实验流程检查和 CPU 入口检查
 ```
 
-## 引用
+## 📝 引用
 
 如果 HyperbolicMomentum 对你的研究有帮助，请引用：
 
@@ -322,6 +363,6 @@ tests/              几何不变量、实验流程检查和 CPU 入口检查
 }
 ```
 
-## 许可证
+## 📜 许可证
 
 代码以 [MIT 许可证](LICENSE)发布。第三方文件保留各自的许可证，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。

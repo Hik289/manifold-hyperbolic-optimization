@@ -124,7 +124,7 @@ python scripts/paper_tables.py
 python scripts/summarize_results.py
 ```
 
-`paper_tables.py` prints the four main-text tables of the paper (drifting hierarchies, tree grid, branching heterogeneity and curvature step size) from the saved records.
+`paper_tables.py` prints Tables 2, 3, 11 and 12 of the paper (drifting hierarchies; branching heterogeneity and curvature step size; tree-reconstruction grid; link prediction on WN18RR) from the saved records.
 
 Earlier plotting scripts are in [`figures/`](../figures/). Some need full training logs, which must be generated locally; the published final-result files do not contain every training step.
 

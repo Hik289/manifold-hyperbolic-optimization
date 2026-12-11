@@ -5,3 +5,10 @@ type: software
 authors:
 - name: HyperbolicMomentum Contributors
 repository-code: https://github.com/Hik289/manifold-hyperbolic-optimization
+license: MIT
+keywords:
+- hyperbolic representation learning
+- Riemannian optimization
+- learnable curvature
+- momentum
+- Lorentz model
