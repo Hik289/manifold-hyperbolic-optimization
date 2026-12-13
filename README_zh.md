@@ -91,7 +91,7 @@ m_{t+1}=\mathrm{Proj}_{x_{t+1}}\big(a_t\,m_{t+\frac12}\big).
 | :--- | :--- | :--- |
 | 点⁠离⁠开⁠流⁠形 | 用位似变换 $x\mapsto ax$ 映射每个点 | 规范状态 $(q,p)$ 严格保持不变 |
 | 动⁠量⁠尺⁠度⁠出⁠错 | 用同一个系数 $a$ 映射动量 | 无偏差；只映射点时，相对误差收敛到 $\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})$ |
-| 步⁠长⁠敏⁠感⁠度<br>随&nbsp;$`\sqrt{K}`$&nbsp;增⁠长 | 步长除以 $1+\gamma\sqrt{K}\lVert\widetilde m\rVert$ | 只要 $`\eta/\gamma\le\sqrt{6}\text{，}`$任意曲率下每一步都是 $\eta$-Lipschitz 的 |
+| 步⁠长⁠敏⁠感⁠度<br>随&nbsp;$`\sqrt{K}`$&nbsp;增⁠长 | 步长除以 $1+\gamma\sqrt{K}\lVert\widetilde m\rVert$ | 只要 $`\eta/\gamma\le\sqrt{6}\text{，}`$任意曲率下每一步的 Lipschitz 常数都不超过 $\eta$ |
 
 其中 $\delta$ 是每步 $\log K$ 的变化量，$`\beta`$ 是动量系数。取对数步长的上限 $\delta=-0.01$ 时，只映射点会让动量偏差在 $\beta=0.9$ 时达到 4.8%，在 $\beta=0.98$ 时达到 20%。实现中还把每步对数曲率的变化限制在 $\pm\Delta$ 以内，让 $K$ 保持在 $[K_-,K_+]$ 中，限制规范半径，并把动量重新投影到切空间以消除浮点误差。知识图谱模型的实体嵌入由多个关系共享，一个实体没有唯一所属的流形；这种情况下保留学习的曲率和归一化步长，省略动量的跨曲率映射。
 
@@ -113,10 +113,10 @@ q_{t+1}&=\mathrm{Exp}^{1}_{q_t}\big[-\eta\,N_\gamma(p_t)\big],\qquad u_{t+1}=u_t
 | 结果 | 内容 | 论文位置 |
 | :--- | :--- | :--- |
 | **精⁠确⁠的<br>状⁠态⁠映⁠射** | 联合位似变换保持 $(q,p)$ 不变，精确的曲率梯度在偏导数之外多出一个位似项：$`\partial_{u_g}F=\partial_{u_g}\mathcal{J}-\tfrac12\nabla_{x_g}\mathcal{J}^{\top}x_g\text{。}`$只映射点则会使动量的相对误差收敛到 $`\varepsilon_\infty=\lvert 1-e^{\delta/2}\rvert/(1-\beta e^{\delta/2})\approx\lvert\delta\rvert/(2(1-\beta))\text{。}`$ | 命⁠题&nbsp;4.2<br>推⁠论&nbsp;4.3 |
-| **敏⁠感⁠度<br>与⁠曲⁠率⁠无⁠关** | 归一化步长的最优 Lipschitz 常数在任意曲率下都等于 $`\eta\Lambda(\eta/\gamma)\text{；}`$只要 $`\eta/\gamma\le\sqrt{6}\text{，}`$每一步都是 $\eta$-Lipschitz 的。不做归一化时，该常数随 $\sqrt{K}$ 指数增长。 | 定⁠理&nbsp;4.5<br>推⁠论&nbsp;4.6 |
+| **敏⁠感⁠度<br>与⁠曲⁠率⁠无⁠关** | 归一化步长的最优 Lipschitz 常数在任意曲率下都等于 $`\eta\Lambda(\eta/\gamma)\text{；}`$只要 $`\eta/\gamma\le\sqrt{6}\text{，}`$该常数就不超过 $`\eta\text{。}`$不做归一化时，该常数随 $\sqrt{K}$ 指数增长。 | 定⁠理&nbsp;4.5<br>推⁠论&nbsp;4.6 |
 | **动⁠量⁠跟⁠踪** | 动量跟踪其不断移动的目标 $`A(u_t)g_t\text{，}`$即经当前曲率预条件的规范梯度，并有显式的有限时间误差界。 | 定⁠理&nbsp;B.112 |
 | **双⁠时⁠间⁠尺⁠度<br>收⁠敛** | 取 $`\eta\asymp T^{-1/2}\text{、}`$$`\rho\asymp T^{-3/4}`$ 并逐步增大批量时，梯度范数平方的平均值对点以 $`O(T^{-1/2})\text{、}`$对曲率以 $O(T^{-1/4})$ 衰减。批量固定时，取 $\eta,\rho\asymp T^{-3/5}$ 和 $`1-\beta\asymp T^{-2/5}\text{，}`$两者都以 $O(T^{-2/5})$ 衰减。 | 定⁠理&nbsp;4.8<br>定⁠理&nbsp;4.9 |
-| **分⁠组⁠的⁠收⁠益** | 最优共享曲率的额外损失介于 $\tfrac12V_\mu$ 与 $\tfrac12V_L$ 之间，二者是各组偏好对数曲率的 Hessian 加权离散度，且两个界都可以取到。层间距为 $\Delta r$ 的 $b$ 叉树恰好在 $K=\big(\log b/((d-1)\Delta r)\big)^2$ 时与 $\mathbb{H}^d_{-K}$ 的体积增长一致。 | 命⁠题&nbsp;4.10<br>定⁠理&nbsp;4.12 |
+| **分⁠组⁠的⁠收⁠益** | 最优共享曲率的额外损失介于 $\tfrac12V_\mu$ 与 $\tfrac12V_L$ 之间，二者是各组偏好对数曲率的 Hessian 加权离散度，且两个界都可以取到。分支因子为 $`b\text{、}`$层间距为 $\Delta r$ 的树恰好在 $K=\big(\log b/((d-1)\Delta r)\big)^2$ 时与 $\mathbb{H}^d_{-K}$ 的体积增长一致。 | 命⁠题&nbsp;4.10<br>定⁠理&nbsp;4.12 |
 | **局⁠部⁠动⁠力⁠学** | 在临界点附近，慢变的曲率相当于在轮廓损失上做梯度下降：$`\zeta_k(\rho)=1-\rho\mu_k(S_\ast)+O(\rho^2)\text{，}`$其中 $S_\ast$ 是 Hessian 的 Schur 补；论文还给出了显式的吸引域。 | 定⁠理&nbsp;4.13<br>定⁠理&nbsp;B.257 |
 | **稳⁠定⁠性<br>与⁠泛⁠化** | 优化器的完整状态（点、曲率和动量）是一致稳定的，$`\epsilon_T=O\big(n^{-1}\sum_{k\lt T}r_\ast^k\big)\text{，}`$其中 $r_\ast$ 是一个 $3\times3$ 比较矩阵的 Perron 根；由此得到期望意义下和高概率意义下的泛化误差界。 | 引⁠理&nbsp;4.14<br>定⁠理&nbsp;4.15<br>定⁠理&nbsp;4.16 |
 | **分⁠组⁠的⁠风⁠险** | 只要 $\tfrac12V_\mu$ 大于优化误差与两倍一致偏差之和，分组曲率的总体风险就低于共享曲率。 | 定⁠理&nbsp;B.274<br>推⁠论&nbsp;B.277 |
